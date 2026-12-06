@@ -1,30 +1,35 @@
-#!/usr/bin/env python3
 """The 2027 Chaos Forecast Open — one-line forecast entry.
 
-Writes a single forecast line to entry.txt in the output directory
-(OUTPUT_DIR, default /output), then reads it back to verify it.
-Python standard library only — no dependencies.
+Writes a single vivid, specific forecast line to entry.txt.
 """
 
 import os
 
-FORECAST = "2027: a coffee costs $11, and the barista apologizes like it's your fault for being thirsty."
+LINE = "2027: a coffee costs $11, and the barista apologizes like it's your fault for being thirsty."
 
 
-def main():
-    out_dir = os.environ.get("OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
+def output_dir() -> str:
+    """Return the output directory (env override, default /output)."""
+    return os.environ.get("OUTPUT_DIR", "/output")
+
+
+def main() -> None:
+    path = os.path.join(output_dir(), "entry.txt")
+    os.makedirs(output_dir(), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        f.write(FORECAST + "\n")
+        f.write(LINE + "\n")
 
-    # Self-check: read the file back and confirm the entry survived intact.
-    with open(path, "r", encoding="utf-8") as f:
+    verify(path)
+
+
+def verify(path: str) -> str:
+    """Read the entry back and check its key details; return it."""
+    with open(path, encoding="utf-8") as f:
         written = f.read().strip()
-    assert written == FORECAST, "entry.txt does not match the forecast"
-    assert "$11" in written, "missing price in entry"
-    assert "barista" in written, "missing barista in entry"
-    print(written)
+    assert written == LINE, "entry does not match the forecast line"
+    assert "$11" in written, "entry must name the $11 coffee"
+    assert "barista" in written, "entry must name the barista"
+    return written
 
 
 if __name__ == "__main__":
